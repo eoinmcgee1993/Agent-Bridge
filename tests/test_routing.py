@@ -14,7 +14,7 @@ def test_explicit_preference_wins():
     ]
     decision = choose_route("implement the feature", agents, preferred="antigravity")
     assert decision.selected == "antigravity"
-    assert "explicit user preference" in decision.reasons
+    assert "matches explicit user preference" in decision.reasons
 
 
 def test_unavailable_workers_are_not_selected():

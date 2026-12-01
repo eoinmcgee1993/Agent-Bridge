@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-import re
 from typing import Any
-
 
 TASK_CLASSES = ("research", "implementation", "debugging", "review", "verification", "general")
 
@@ -39,7 +37,7 @@ def classify_task(message: str) -> str:
         name: sum(1 for hint in hints if hint in text)
         for name, hints in _CLASS_HINTS.items()
     }
-    best = max(scores, key=scores.get)
+    best = max(scores, key=lambda name: scores[name])
     return best if scores[best] else "general"
 
 
@@ -52,8 +50,11 @@ def _health_score(agent: dict[str, Any]) -> float:
         return -20.0
     if status == "ok":
         windows = quota.get("windows") or []
-        remaining = [w.get("remaining_percent") for w in windows if isinstance(w, dict)]
-        remaining = [float(x) for x in remaining if isinstance(x, (int, float))]
+        remaining = [
+            float(w["remaining_percent"])
+            for w in windows
+            if isinstance(w, dict) and isinstance(w.get("remaining_percent"), (int, float))
+        ]
         if remaining:
             return min(10.0, max(0.0, min(remaining) / 10.0))
         return 2.0
